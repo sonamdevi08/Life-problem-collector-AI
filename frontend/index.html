@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Life Problem Collector AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+body{background:linear-gradient(-45deg,#667eea,#764ba2,#6dd5fa,#2980b9);background-size:400% 400%;animation:bg 12s ease infinite;display:flex;justify-content:center;align-items:flex-start;min-height:100vh;padding:30px 15px;}
+@keyframes bg{0%{background-position:0% 50%;}50%{background-position:100% 50%;}100%{background-position:0% 50%;}}
+.container{width:430px;background:rgba(255,255,255,.15);backdrop-filter:blur(20px);padding:35px;border-radius:25px;box-shadow:0 15px 35px rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.2);margin:auto;}
+.container.wide{width:900px;max-width:95vw;}
+h2{text-align:center;color:white;margin-bottom:22px;}
+h3{color:white;margin:18px 0 10px;}
+.input-box{position:relative;margin-bottom:20px;}
+.input-box i{position:absolute;left:15px;top:14px;color:#0072ff;font-size:18px;}
+.input-box input,.input-box select,.input-box textarea{width:100%;padding:13px 13px 13px 45px;border:none;border-radius:12px;outline:none;font-size:15px;font-family:'Poppins',sans-serif;}
+.input-box textarea{resize:vertical;min-height:80px;padding-top:13px;}
+.input-box input:focus,.input-box select:focus,.input-box textarea:focus{box-shadow:0 0 15px cyan;transform:scale(1.02);transition:.3s;}
+.password-box span{position:absolute;right:15px;top:14px;cursor:pointer;font-size:18px;}
+#strength{font-size:13px;margin-top:5px;color:white;}
+button{width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(90deg,#00c6ff,#0072ff);color:white;font-size:17px;cursor:pointer;margin-top:10px;transition:.3s;}
+button:hover{transform:translateY(-3px);box-shadow:0 10px 20px rgba(0,114,255,.4);}
+.links{text-align:center;margin-top:18px;}
+.links a{color:white;text-decoration:none;margin:0 10px;font-weight:bold;}
+.links a:hover{color:yellow;}
+@media(max-width:500px){.container{width:100%;}}
+.page{display:none;}
+.file-label{display:block;width:100%;padding:13px 13px 13px 45px;border:none;border-radius:12px;font-size:14px;background:white;color:#555;cursor:pointer;}
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.btn-row button{margin-top:10px;}
+.back-link{text-align:center;margin-top:15px;}
+.back-link a{color:white;text-decoration:none;font-weight:bold;}
+.back-link a:hover{color:yellow;}
+.category-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px;margin-top:10px;}
+.category-card{background:white;border-radius:15px;padding:20px 10px;text-align:center;cursor:pointer;box-shadow:0 10px 20px rgba(0,0,0,.25);transition:.3s;color:#0072ff;font-weight:600;}
+.category-card:hover{transform:translateY(-6px);background:linear-gradient(90deg,#00c6ff,#0072ff);color:white;}
+.category-card i{display:block;font-size:26px;margin-bottom:8px;}
+.search-results{margin-top:20px;max-height:280px;overflow-y:auto;}
+.result-item{background:white;border-radius:12px;padding:14px 16px;margin-bottom:12px;box-shadow:0 6px 14px rgba(0,0,0,.2);}
+.result-item h4{color:#0072ff;font-size:15px;margin-bottom:4px;}
+.result-item p{font-size:13px;color:#444;margin-top:2px;}
+.result-tag{display:inline-block;background:#e6f4ff;color:#0072ff;font-size:11px;font-weight:600;padding:2px 8px;border-radius:8px;margin-top:6px;margin-right:6px;}
+.no-results{text-align:center;color:white;font-size:14px;margin-top:15px;}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px;margin-top:20px;}
+.card{background:white;padding:18px;border-radius:15px;text-align:center;box-shadow:0 10px 20px rgba(0,0,0,.25);transition:.3s;}
+.card:hover{transform:translateY(-8px);}
+.card h2{color:#0072ff;font-size:30px;}
+.card p{margin-top:8px;font-weight:bold;font-size:13px;}
+.buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-top:26px;}
+table{width:100%;border-collapse:collapse;background:white;border-radius:12px;overflow:hidden;margin-top:15px;font-size:13px;}
+th,td{padding:9px 10px;text-align:left;}
+th{background:#0072ff;color:white;}
+tr:nth-child(even){background:#f2f8ff;}
+.btn-sm{width:auto;padding:6px 12px;font-size:12px;margin:0;display:inline-block;}
+.btn-danger{background:linear-gradient(90deg,#ff6a6a,#ff3b3b);}
+.chip{display:inline-flex;align-items:center;gap:6px;background:white;color:#0072ff;padding:6px 10px;border-radius:20px;font-size:13px;font-weight:600;margin:4px;}
+.chip button{width:auto;padding:2px 8px;margin:0 0 0 6px;font-size:11px;border-radius:50%;background:#ff4d4d;}
+.stat-mini{background:white;border-radius:12px;padding:12px;text-align:center;box-shadow:0 6px 14px rgba(0,0,0,.2);}
+.report-type-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px;}
+.report-type-grid button{font-size:13px;padding:10px 5px;}
+.export-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:15px;}
+.ai-result{background:white;border-radius:12px;padding:18px;margin-top:20px;color:#222;}
+.ai-result p{margin-bottom:9px;font-size:14px;}
+.ai-result b{color:#0072ff;}
+.section-block{margin-bottom:30px;}
+.table-wrap{max-height:320px;overflow-y:auto;}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;}
+.tab-btn{width:auto;padding:8px 14px;font-size:13px;margin:0;background:rgba(255,255,255,.3);}
+.tab-btn.active{background:linear-gradient(90deg,#00c6ff,#0072ff);}
+.profile-avatar{width:90px;height:90px;border-radius:50%;background:linear-gradient(90deg,#00c6ff,#0072ff);color:white;font-size:34px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 18px;box-shadow:0 8px 18px rgba(0,0,0,.25);}
+.profile-msg{text-align:center;color:#0f0;font-size:13px;margin-top:-8px;margin-bottom:10px;display:none;}
+.charts-wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:15px;}
+.charts-wrap img{width:100%;border-radius:12px;background:white;padding:8px;box-shadow:0 6px 14px rgba(0,0,0,.2);}
+.error-msg{color:#ffdddd;background:rgba(255,0,0,.25);padding:10px 14px;border-radius:10px;font-size:13px;margin-bottom:15px;text-align:center;}
+</style>
+</head>
+<body>
+
+<!-- ============ MODULE 1: REGISTRATION ============ -->
+<div class="container page" id="registerPage" style="display:block;">
+<h2>Life Problem Collector AI</h2>
+<div id="registerError"></div>
+<form id="registerForm">
+<div class="input-box"><i class="fa-solid fa-id-card"></i><input type="text" id="regUserId" placeholder="User ID" required></div>
+<div class="input-box"><i class="fa-solid fa-user"></i><input type="text" id="regName" placeholder="Full Name" required></div>
+<div class="input-box"><i class="fa-solid fa-calendar"></i><input type="number" id="regAge" placeholder="Age" required></div>
+<div class="input-box"><i class="fa-solid fa-venus-mars"></i>
+<select id="regGender" required><option value="">Select Gender</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+<div class="input-box"><i class="fa-solid fa-phone"></i><input type="tel" id="regMobile" placeholder="Mobile Number" required></div>
+<div class="input-box"><i class="fa-solid fa-envelope"></i><input type="email" id="regEmail" placeholder="Email" required></div>
+<div class="input-box password-box"><i class="fa-solid fa-lock"></i>
+<input type="password" id="regPassword" placeholder="Password" required>
+<span onclick="togglePassword('regPassword',this)">👁️</span>
+<div id="strength"></div></div>
+<div class="input-box"><i class="fa-solid fa-city"></i><input type="text" id="regCity" placeholder="City"></div>
+<div class="input-box"><i class="fa-solid fa-briefcase"></i><input type="text" id="regOccupation" placeholder="Occupation"></div>
+<button type="submit">Register</button>
+<div class="links"><a href="#" onclick="goTo('loginPage');return false;">Login</a></div>
+</form>
+</div>
+
+<!-- ============ MODULE 2: LOGIN ============ -->
+<div class="container page" id="loginPage">
+<h2>🔐 Login</h2>
+<div id="loginError"></div>
+<form id="loginForm">
+<div class="input-box"><i class="fa-solid fa-id-card"></i><input type="text" id="loginIdentifier" placeholder="User ID or Email" required></div>
+<div class="input-box password-box"><i class="fa-solid fa-lock"></i>
+<input type="password" id="loginPassword" placeholder="Password" required>
+<span onclick="togglePassword('loginPassword',this)">👁️</span></div>
+<button type="submit">Login</button>
+<div class="links"><a href="#" onclick="goTo('registerPage');return false;">Register</a></div>
+</form>
+</div>
+
+<!-- ============ MODULE 6: DASHBOARD ============ -->
+<div class="container page" id="dashboardPage">
+<h1 style="color:white;text-align:center;">Life Problem Collector AI</h1>
+<p style="text-align:center;color:white;font-size:18px;margin-top:6px;">👋 Welcome, <span id="dashboardWelcomeName">-</span></p>
+<div class="cards" id="dashboardCards">
+<div class="card"><h2 id="statTotalUsers">-</h2><p>👥 Total Users</p></div>
+<div class="card"><h2 id="statTotalProblems">-</h2><p>📝 Total Problems</p></div>
+<div class="card"><h2 id="statTodayProblems">-</h2><p>📅 Today's Problems</p></div>
+<div class="card"><h2 id="statTopCategory">-</h2><p>🏆 Most Common Category</p></div>
+<div class="card"><h2 id="statHighSeverity">-</h2><p>🔥 High Severity Problems</p></div>
+<div class="card"><h2 id="statActiveUsers">-</h2><p>🟢 Active Users</p></div>
+</div>
+<div class="buttons">
+<button onclick="goTo('problemPage')">➕ Submit Problem</button>
+<button onclick="goTo('searchPage')">🔍 Search Problem</button>
+<button onclick="goTo('reportsPage')">📄 Reports</button>
+<button onclick="goTo('aiPage')">🤖 AI Analysis</button>
+<button onclick="renderCategories();goTo('categoryPage')">📂 Categories</button>
+<button onclick="renderAdmin();goTo('adminPage')">🛡️ Admin Panel</button>
+<button onclick="renderProfile();goTo('profilePage')">👤 Profile</button>
+<button onclick="logout()">🚪 Logout</button>
+</div>
+</div>
+
+<!-- ============ MODULE 3: SUBMIT PROBLEM ============ -->
+<div class="container page" id="problemPage">
+<h2>📝 Submit Your Problem</h2>
+<form id="problemForm">
+<div class="input-box"><i class="fa-solid fa-heading"></i><input type="text" id="pTitle" placeholder="Problem Title" required></div>
+<div class="input-box"><i class="fa-solid fa-align-left"></i><textarea id="pDesc" placeholder="Problem Description (AI isse category/severity/sentiment khud detect karega)" required></textarea></div>
+<div class="input-box"><i class="fa-solid fa-calendar-days"></i><input type="date" id="pDate" required></div>
+<div class="input-box"><i class="fa-solid fa-location-dot"></i><input type="text" id="pCity" placeholder="Location / City"></div>
+<div class="input-box"><i class="fa-solid fa-camera"></i>
+<label class="file-label" for="photoUpload">📷 Upload Photo (optional)</label>
+<input type="file" id="photoUpload" accept="image/*" style="display:none;"></div>
+<p style="color:white;font-size:12px;margin-bottom:10px;">💡 Category, Frequency, Severity aur Sentiment AI khud detect karega - tumhe manually select nahi karna.</p>
+<div class="btn-row"><button type="submit">✅ Submit</button><button type="reset">♻️ Reset</button></div>
+</form>
+<div class="back-link"><a href="#" onclick="goTo('dashboardPage');return false;">⬅ Back to Dashboard</a></div>
+</div>
+
+<!-- ============ MODULE 4: CATEGORIES ============ -->
+<div class="container page" id="categoryPage">
+<h2>📂 Problem Categories</h2>
+<div class="category-grid" id="categoryGrid"></div>
+<div class="back-link"><a href="#" onclick="goTo('dashboardPage');return false;">⬅ Back to Dashboard</a></div>
+</div>
+
+<!-- ============ MODULE 5: SEARCH ============ -->
+<div class="container page" id="searchPage">
+<h2>🔍 Search Problems</h2>
+<form id="searchForm">
+<div class="input-box"><i class="fa-solid fa-magnifying-glass"></i><input type="text" id="searchKeyword" placeholder="Keyword"></div>
+<div class="input-box"><i class="fa-solid fa-calendar-days"></i><input type="date" id="searchDate"></div>
+<div class="input-box"><i class="fa-solid fa-layer-group"></i><select id="searchCategory"><option value="">All Categories</option></select></div>
+<div class="input-box"><i class="fa-solid fa-user"></i><input type="text" id="searchUser" placeholder="User"></div>
+<div class="input-box"><i class="fa-solid fa-city"></i><input type="text" id="searchCity" placeholder="City"></div>
+<div class="btn-row"><button type="submit">🔍 Search</button><button type="button" id="searchResetBtn">♻️ Reset</button></div>
+</form>
+<div class="search-results" id="searchResults"></div>
+<div class="back-link"><a href="#" onclick="goTo('dashboardPage');return false;">⬅ Back to Dashboard</a></div>
+</div>
+
+<!-- ============ MODULE 7: REPORTS ============ -->
+<div class="container wide page" id="reportsPage">
+<h2>📄 Reports</h2>
+<h3>Generate Report</h3>
+<div class="report-type-grid">
+<button onclick="generateReport('daily')">📆 Daily</button>
+<button onclick="generateReport('weekly')">🗓️ Weekly</button>
+<button onclick="generateReport('monthly')">📅 Monthly</button>
+<button onclick="generateReport('yearly')">📊 Yearly</button>
+<button onclick="generateReport('category')">📂 Category</button>
+<button onclick="generateReport('city')">🏙️ City</button>
+</div>
+<div id="reportOutput" class="table-wrap"></div>
+<h3>Export</h3>
+<div class="export-row">
+<button class="btn-sm" style="width:100%;" onclick="exportPDF()">⬇ PDF</button>
+<button class="btn-sm" style="width:100%;" onclick="exportExcel()">⬇ Excel</button>
+<button class="btn-sm" style="width:100%;" onclick="exportCSV()">⬇ CSV</button>
+</div>
+<h3>📊 Analytics Charts (Python: pandas + matplotlib)</h3>
+<button onclick="loadAnalyticsCharts()">🔄 Load / Refresh Charts</button>
+<div class="charts-wrap" id="chartsWrap"></div>
+<div class="back-link"><a href="#" onclick="goTo('dashboardPage');return false;">⬅ Back to Dashboard</a></div>
+</div>
+
+<!-- ============ MODULE 8: AI ANALYSIS ============ -->
+<div class="container page" id="aiPage">
+<h2>🤖 AI Analysis</h2>
+<p style="color:white;font-size:12px;margin-bottom:10px;">Python backend: scikit-learn category classifier + VADER sentiment analysis</p>
+<div class="input-box"><i class="fa-solid fa-comment-dots"></i>
+<textarea id="aiInput" placeholder='e.g. "Roz college ki bus late aati hai."'></textarea></div>
+<button onclick="runAIAnalysis()">✨ Analyze</button>
+<div id="aiResultBox"></div>
+<div class="back-link"><a href="#" onclick="goTo('dashboardPage');return false;">⬅ Back to Dashboard</a></div>
+</div>
+
+<!-- ============ MODULE 9: ADMIN PANEL ============ -->
+<div class="container wide page" id="adminPage">
+<h2>🛡️ Admin Panel</h2>
+<div class="tabs">
+<button class="tab-btn active" onclick="showAdminTab('users',this)">👥 All Users</button>
+<button class="tab-btn" onclick="showAdminTab('problems',this)">📝 All Problems</button>
+<button class="tab-btn" onclick="showAdminTab('categories',this)">📂 Edit Categories</button>
+<button class="tab-btn" onclick="showAdminTab('analytics',this)">📊 Analytics</button>
+</div>
+<div id="adminTab-users" class="section-block">
+<div class="table-wrap"><table id="usersTable"><thead><tr><th>User ID</th><th>Name</th><th>City</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+</div>
+<div id="adminTab-problems" class="section-block" style="display:none;">
+<button class="btn-danger" onclick="deleteFakeProblems()">🗑️ Delete All Fake Problems</button>
+<div class="table-wrap"><table id="problemsTable"><thead><tr><th>Title</th><th>Category</th><th>User</th><th>City</th><th>Date</th><th>Severity</th><th>Action</th></tr></thead><tbody></tbody></table></div>
+</div>
+<div id="adminTab-categories" class="section-block" style="display:none;">
+<div id="adminCategoryChips"></div>
+<div class="input-box" style="margin-top:15px;"><i class="fa-solid fa-tag"></i><input type="text" id="newCategoryInput" placeholder="New category name"></div>
+<button onclick="addCategory()">➕ Add Category</button>
+</div>
+<div id="adminTab-analytics" class="section-block" style="display:none;">
+<div class="cards" id="analyticsCards"></div>
+</div>
+<div class="back-link"><a href="#" onclick="goTo('dashboardPage');return false;">⬅ Back to Dashboard</a></div>
+</div>
+
+<!-- ============ MODULE 10: PROFILE ============ -->
+<div class="container page" id="profilePage">
+<h2>👤 My Profile</h2>
+<div class="profile-avatar" id="profileAvatarLetter">?</div>
+<div class="profile-msg" id="profileSavedMsg">✅ Profile updated!</div>
+<form id="profileForm">
+<div class="input-box"><i class="fa-solid fa-id-card"></i><input type="text" id="profUserId" placeholder="User ID" disabled></div>
+<div class="input-box"><i class="fa-solid fa-user"></i><input type="text" id="profName" placeholder="Full Name" required></div>
+<div class="input-box"><i class="fa-solid fa-phone"></i><input type="tel" id="profMobile" placeholder="Mobile Number"></div>
+<div class="input-box"><i class="fa-solid fa-envelope"></i><input type="email" id="profEmail" placeholder="Email"></div>
+<div class="input-box"><i class="fa-solid fa-city"></i><input type="text" id="profCity" placeholder="City"></div>
+<div class="input-box"><i class="fa-solid fa-briefcase"></i><input type="text" id="profOccupation" placeholder="Occupation"></div>
+<h3>📊 My Activity</h3>
+<div class="cards" id="profileStats"></div>
+<button type="submit">💾 Save Changes</button>
+</form>
+<div class="back-link"><a href="#" onclick="goTo('dashboardPage');return false;">⬅ Back to Dashboard</a></div>
+</div>
+
+<script>
+/* ============ CONFIG ============ */
+const API_BASE = "http://localhost:5000/api";
+let currentUser = JSON.parse(localStorage.getItem("currentUser") || "null");
+let authToken = localStorage.getItem("authToken") || null;
+let currentReportRows = [], currentReportTitle = "";
+const todayStr = new Date().toISOString().slice(0, 10);
+
+function authHeaders(json = true) {
+  const h = {};
+  if (json) h["Content-Type"] = "application/json";
+  if (authToken) h["Authorization"] = "Bearer " + authToken;
+  return h;
+}
+
+function goTo(id) {
+  document.querySelectorAll(".page").forEach(p => p.style.display = "none");
+  document.getElementById(id).style.display = "block";
+}
+
+function togglePassword(id, span) {
+  const input = document.getElementById(id);
+  if (input.type === "password") { input.type = "text"; span.textContent = "🙈"; }
+  else { input.type = "password"; span.textContent = "👁️"; }
+}
+
+function showError(boxId, message) {
+  document.getElementById(boxId).innerHTML = '<div class="error-msg">' + message + '</div>';
+}
+function clearError(boxId) { document.getElementById(boxId).innerHTML = ""; }
+
+/* ============ MODULE 1: REGISTER ============ */
+document.getElementById("registerForm").addEventListener("submit", async function (e) {
+  e.preventDefault();
+  clearError("registerError");
+  const payload = {
+    user_id: document.getElementById("regUserId").value,
+    name: document.getElementById("regName").value,
+    age: document.getElementById("regAge").value,
+    gender: document.getElementById("regGender").value,
+    mobile: document.getElementById("regMobile").value,
+    email: document.getElementById("regEmail").value,
+    password: document.getElementById("regPassword").value,
+    city: document.getElementById("regCity").value,
+    occupation: document.getElementById("regOccupation").value,
+  };
+  try {
+    const res = await fetch(API_BASE + "/register", { method: "POST", headers: authHeaders(), body: JSON.stringify(payload) });
+    const data = await res.json();
+    if (!res.ok) { showError("registerError", data.error || "Registration failed"); return; }
+    alert("✅ Registered successfully! Please login.");
+    this.reset();
+    goTo("loginPage");
+  } catch (err) {
+    showError("registerError", "Backend se connect nahi ho paya. Kya server (python app.py) chal raha hai?");
+  }
+});
+
+/* ============ MODULE 2: LOGIN ============ */
+document.getElementById("loginForm").addEventListener("submit", async function (e) {
+  e.preventDefault();
+  clearError("loginError");
+  const payload = {
+    identifier: document.getElementById("loginIdentifier").value,
+    password: document.getElementById("loginPassword").value,
+  };
+  try {
+    const res = await fetch(API_BASE + "/login", { method: "POST", headers: authHeaders(), body: JSON.stringify(payload) });
+    const data = await res.json();
+    if (!res.ok) { showError("loginError", data.error || "Login failed"); return; }
+    authToken = data.token;
+    currentUser = data.user;
+    localStorage.setItem("authToken", authToken);
+    localStorage.setItem("currentUser", JSON.stringify(currentUser));
+    this.reset();
+    await renderDashboard();
+    goTo("dashboardPage");
+  } catch (err) {
+    showError("loginError", "Backend se connect nahi ho paya. Kya server (python app.py) chal raha hai?");
+  }
+});
+
+function logout() {
+  if (!confirm("Logout karna hai?")) return;
+  authToken = null; currentUser = null;
+  localStorage.removeItem("authToken"); localStorage.removeItem("currentUser");
+  goTo("loginPage");
+}
+
+/* ============ MODULE 6: DASHBOARD ============ */
+async function renderDashboard() {
+  if (!currentUser) return;
+  document.getElementById("dashboardWelcomeName").innerText = currentUser.name;
+  try {
+    const res = await fetch(API_BASE + "/dashboard/stats");
+    const stats = await res.json();
+    document.getElementById("statTotalUsers").innerText = stats.total_users;
+    document.getElementById("statTotalProblems").innerText = stats.total_problems;
+    document.getElementById("statTodayProblems").innerText = stats.today_problems;
+    document.getElementById("statTopCategory").innerText = stats.top_category;
+    document.getElementById("statHighSeverity").innerText = stats.high_severity;
+    document.getElementById("statActiveUsers").innerText = stats.active_users;
+  } catch (err) { console.error("Dashboard load failed", err); }
+}
+
+/* ============ MODULE 3: SUBMIT PROBLEM (real AI analysis on backend) ============ */
+document.getElementById("photoUpload").addEventListener("change", function () {
+  const label = document.querySelector('label[for="photoUpload"]');
+  label.innerHTML = this.files.length ? "📷 " + this.files[0].name : "📷 Upload Photo (optional)";
+});
+
+document.getElementById("problemForm").addEventListener("submit", async function (e) {
+  e.preventDefault();
+  const formData = new FormData();
+  formData.append("title", document.getElementById("pTitle").value);
+  formData.append("desc", document.getElementById("pDesc").value);
+  formData.append("date", document.getElementById("pDate").value || todayStr);
+  formData.append("city", document.getElementById("pCity").value || "NA");
+  const photo = document.getElementById("photoUpload").files[0];
+  if (photo) formData.append("photo", photo);
+
+  try {
+    const res = await fetch(API_BASE + "/problems", { method: "POST", headers: authHeaders(false), body: formData });
+    const data = await res.json();
+    if (!res.ok) { alert("❌ " + (data.error || "Submit failed")); return; }
+    alert("✅ Problem Submitted! AI ne detect kiya - Category: " + data.problem.category +
+          ", Severity: " + data.problem.severity + ", Sentiment: " + data.problem.sentiment);
+    this.reset();
+    document.querySelector('label[for="photoUpload"]').innerHTML = "📷 Upload Photo (optional)";
+    await renderDashboard();
+    goTo("dashboardPage");
+  } catch (err) {
+    alert("Backend se connect nahi ho paya. Kya server chal raha hai?");
+  }
+});
+
+/* ============ MODULE 4: CATEGORIES ============ */
+async function renderCategories() {
+  const res = await fetch(API_BASE + "/categories");
+  const categories = await res.json();
+  const grid = document.getElementById("categoryGrid");
+  if (grid) {
+    grid.innerHTML = categories.map(c =>
+      '<div class="category-card"><i class="fa-solid ' + c.icon + '"></i>' + c.name + '</div>'
+    ).join("");
+  }
+  const selects = [document.getElementById("searchCategory")];
+  selects.forEach(sel => {
+    if (!sel) return;
+    const currentVal = sel.value;
+    sel.innerHTML = '<option value="">All Categories</option>' +
+      categories.map(c => '<option value="' + c.name + '">' + c.name + '</option>').join("");
+    sel.value = currentVal;
+  });
+  return categories;
+}
+
+/* ============ MODULE 5: SEARCH ============ */
+document.getElementById("searchForm").addEventListener("submit", async function (e) {
+  e.preventDefault();
+  const params = new URLSearchParams({
+    keyword: document.getElementById("searchKeyword").value,
+    date: document.getElementById("searchDate").value,
+    category: document.getElementById("searchCategory").value,
+    user: document.getElementById("searchUser").value,
+    city: document.getElementById("searchCity").value,
+  });
+  const res = await fetch(API_BASE + "/problems/search?" + params.toString());
+  const results = await res.json();
+  const container = document.getElementById("searchResults");
+  if (results.length === 0) { container.innerHTML = '<div class="no-results">😕 No matching problems found.</div>'; return; }
+  container.innerHTML = results.map(p =>
+    '<div class="result-item"><h4>' + p.title + '</h4><p>👤 ' + p.user + ' &nbsp;|&nbsp; 📍 ' + p.city +
+    ' &nbsp;|&nbsp; 📅 ' + p.date + '</p><span class="result-tag">📂 ' + p.category +
+    '</span><span class="result-tag">⚠️ ' + p.severity + '</span><span class="result-tag">💬 ' + (p.sentiment || "-") + '</span></div>'
+  ).join("");
+});
+document.getElementById("searchResetBtn").addEventListener("click", function () {
+  document.getElementById("searchForm").reset();
+  document.getElementById("searchResults").innerHTML = "";
+});
+
+/* ============ MODULE 7: REPORTS ============ */
+function withinDays(dateStr, days) {
+  const d = new Date(dateStr), t = new Date(todayStr);
+  const diff = (t - d) / (1000 * 60 * 60 * 24);
+  return diff >= 0 && diff <= days;
+}
+async function generateReport(type) {
+  const res = await fetch(API_BASE + "/problems");
+  const all = await res.json();
+  const real = all.filter(p => !p.fake);
+  let rows = [], title = "";
+  if (type === "daily") { title = "Daily Report (" + todayStr + ")"; rows = real.filter(p => p.date === todayStr); }
+  else if (type === "weekly") { title = "Weekly Report (last 7 days)"; rows = real.filter(p => withinDays(p.date, 7)); }
+  else if (type === "monthly") { title = "Monthly Report (" + todayStr.slice(0, 7) + ")"; rows = real.filter(p => p.date.slice(0, 7) === todayStr.slice(0, 7)); }
+  else if (type === "yearly") { title = "Yearly Report (" + todayStr.slice(0, 4) + ")"; rows = real.filter(p => p.date.slice(0, 4) === todayStr.slice(0, 4)); }
+  else if (type === "category") {
+    title = "Category-wise Report";
+    const counts = {};
+    real.forEach(p => counts[p.category] = (counts[p.category] || 0) + 1);
+    rows = Object.entries(counts).map(([Category, Count]) => ({ Category, Count }));
+  } else if (type === "city") {
+    title = "City-wise Report";
+    const counts = {};
+    real.forEach(p => counts[p.city] = (counts[p.city] || 0) + 1);
+    rows = Object.entries(counts).map(([City, Count]) => ({ City, Count }));
+  }
+  currentReportRows = (type === "category" || type === "city") ? rows :
+    rows.map(p => ({ Title: p.title, Category: p.category, User: p.user, City: p.city, Date: p.date, Severity: p.severity, Sentiment: p.sentiment }));
+  currentReportTitle = title;
+  renderReportTable();
+}
+function renderReportTable() {
+  const out = document.getElementById("reportOutput");
+  if (currentReportRows.length === 0) { out.innerHTML = '<p style="color:white;margin-top:15px;">No data for "' + currentReportTitle + '".</p>'; return; }
+  const headers = Object.keys(currentReportRows[0]);
+  let html = '<h3>' + currentReportTitle + '</h3><table><thead><tr>' + headers.map(h => '<th>' + h + '</th>').join("") + '</tr></thead><tbody>';
+  currentReportRows.forEach(r => { html += '<tr>' + headers.map(h => '<td>' + r[h] + '</td>').join("") + '</tr>'; });
+  html += '</tbody></table>';
+  out.innerHTML = html;
+}
+function exportCSV() {
+  if (currentReportRows.length === 0) { alert("Generate a report first."); return; }
+  const headers = Object.keys(currentReportRows[0]);
+  const csv = headers.join(",") + "\n" + currentReportRows.map(r => headers.map(h => ('"' + String(r[h]).replace(/"/g, '""') + '"')).join(",")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = currentReportTitle.replace(/\s+/g, "_") + ".csv";
+  a.click();
+}
+function exportExcel() {
+  if (currentReportRows.length === 0) { alert("Generate a report first."); return; }
+  const ws = XLSX.utils.json_to_sheet(currentReportRows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Report");
+  XLSX.writeFile(wb, currentReportTitle.replace(/\s+/g, "_") + ".xlsx");
+}
+function exportPDF() {
+  if (currentReportRows.length === 0) { alert("Generate a report first."); return; }
+  const doc = new jspdf.jsPDF();
+  doc.setFontSize(14);
+  doc.text(currentReportTitle, 14, 15);
+  const headers = Object.keys(currentReportRows[0]);
+  const body = currentReportRows.map(r => headers.map(h => String(r[h])));
+  doc.autoTable({ head: [headers], body: body, startY: 22 });
+  doc.save(currentReportTitle.replace(/\s+/g, "_") + ".pdf");
+}
+
+/* ============ Step 5: ANALYTICS CHARTS (pandas + matplotlib from backend) ============ */
+async function loadAnalyticsCharts() {
+  const wrap = document.getElementById("chartsWrap");
+  wrap.innerHTML = '<p style="color:white;">Loading charts...</p>';
+  try {
+    const res = await fetch(API_BASE + "/analytics/charts");
+    const charts = await res.json();
+    let html = "";
+    for (const key in charts) {
+      if (charts[key]) html += '<img src="data:image/png;base64,' + charts[key] + '" alt="' + key + '">';
+    }
+    wrap.innerHTML = html || '<p style="color:white;">Abhi koi data nahi hai charts banane ke liye.</p>';
+  } catch (err) {
+    wrap.innerHTML = '<p style="color:white;">Charts load nahi ho paye. Backend chal raha hai check karo.</p>';
+  }
+}
+
+/* ============ MODULE 8: AI ANALYSIS (real Python ML/NLP) ============ */
+async function runAIAnalysis() {
+  const text = document.getElementById("aiInput").value.trim();
+  const box = document.getElementById("aiResultBox");
+  if (!text) { box.innerHTML = '<div class="ai-result"><p>Please type a problem description first.</p></div>'; return; }
+  box.innerHTML = '<div class="ai-result"><p>🔄 Analyzing with Python (scikit-learn + VADER)...</p></div>';
+  try {
+    const res = await fetch(API_BASE + "/ai/analyze", { method: "POST", headers: authHeaders(), body: JSON.stringify({ text }) });
+    const data = await res.json();
+    if (!res.ok) { box.innerHTML = '<div class="ai-result"><p>❌ ' + (data.error || "Analysis failed") + '</p></div>'; return; }
+    box.innerHTML = '<div class="ai-result">' +
+      '<p>📂 <b>Category:</b> ' + data.category + '</p>' +
+      '<p>🔁 <b>Frequency:</b> ' + data.frequency + '</p>' +
+      '<p>⚠️ <b>Severity:</b> ' + data.severity + '</p>' +
+      '<p>💬 <b>Sentiment:</b> ' + data.sentiment + ' (via VADER)</p>' +
+      '<p>👥 <b>Similar Problems in DB:</b> ' + data.similar_problems + '</p>' +
+      '</div>';
+  } catch (err) {
+    box.innerHTML = '<div class="ai-result"><p>Backend se connect nahi ho paya.</p></div>';
+  }
+}
+
+/* ============ MODULE 9: ADMIN PANEL ============ */
+function showAdminTab(name, btn) {
+  ["users", "problems", "categories", "analytics"].forEach(t => {
+    document.getElementById("adminTab-" + t).style.display = t === name ? "block" : "none";
+  });
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  if (name === "analytics") renderAnalytics();
+}
+async function renderAdmin() {
+  await renderAdminCategoryChips();
+  await renderUsersTable();
+  await renderProblemsTable();
+}
+async function renderUsersTable() {
+  const res = await fetch(API_BASE + "/admin/users", { headers: authHeaders() });
+  if (!res.ok) return;
+  const users = await res.json();
+  const tbody = document.querySelector("#usersTable tbody");
+  tbody.innerHTML = users.map(u => '<tr><td>' + u.id + '</td><td>' + u.name + '</td><td>' + u.city + '</td><td>' + u.status + '</td></tr>').join("");
+}
+async function renderProblemsTable() {
+  const res = await fetch(API_BASE + "/problems");
+  const problems = await res.json();
+  const tbody = document.querySelector("#problemsTable tbody");
+  tbody.innerHTML = problems.map(p =>
+    '<tr><td>' + p.title + '</td><td>' + p.category + '</td><td>' + p.user + '</td><td>' + p.city + '</td><td>' + p.date +
+    '</td><td>' + p.severity + '</td><td><button class="btn-sm btn-danger" onclick="deleteProblem(' + p.id + ')">Delete</button></td></tr>'
+  ).join("");
+}
+async function deleteProblem(id) {
+  await fetch(API_BASE + "/problems/" + id, { method: "DELETE", headers: authHeaders() });
+  await renderProblemsTable();
+  await renderDashboard();
+}
+async function deleteFakeProblems() {
+  const res = await fetch(API_BASE + "/admin/problems/fake", { method: "DELETE", headers: authHeaders() });
+  const data = await res.json();
+  await renderProblemsTable();
+  await renderDashboard();
+  alert(data.message);
+}
+async function renderAdminCategoryChips() {
+  const box = document.getElementById("adminCategoryChips");
+  if (!box) return;
+  const categories = await renderCategories();
+  box.innerHTML = categories.map(c =>
+    '<span class="chip"><i class="fa-solid ' + c.icon + '"></i>' + c.name + '<button onclick="deleteCategory(\'' + c.name + '\')">✕</button></span>'
+  ).join("");
+}
+async function addCategory() {
+  const input = document.getElementById("newCategoryInput");
+  const name = input.value.trim();
+  if (!name) { alert("Enter a category name."); return; }
+  const res = await fetch(API_BASE + "/categories", { method: "POST", headers: authHeaders(), body: JSON.stringify({ name }) });
+  const data = await res.json();
+  if (!res.ok) { alert(data.error); return; }
+  input.value = "";
+  await renderAdminCategoryChips();
+}
+async function deleteCategory(name) {
+  if (!confirm('Delete category "' + name + '"?')) return;
+  await fetch(API_BASE + "/categories/" + encodeURIComponent(name), { method: "DELETE", headers: authHeaders() });
+  await renderAdminCategoryChips();
+}
+async function renderAnalytics() {
+  const res = await fetch(API_BASE + "/problems");
+  const problems = await res.json();
+  const real = problems.filter(p => !p.fake);
+  const counts = {};
+  real.forEach(p => counts[p.category] = (counts[p.category] || 0) + 1);
+  const box = document.getElementById("analyticsCards");
+  let html = '<div class="stat-mini"><h2 style="color:#0072ff;">' + real.length + '</h2><p>Total Real Problems</p></div>';
+  html += '<div class="stat-mini"><h2 style="color:#0072ff;">' + problems.filter(p => p.fake).length + '</h2><p>Flagged Fake Problems</p></div>';
+  for (const c in counts) html += '<div class="stat-mini"><h2 style="color:#0072ff;">' + counts[c] + '</h2><p>' + c + '</p></div>';
+  box.innerHTML = html;
+}
+
+/* ============ MODULE 10: PROFILE ============ */
+async function renderProfile() {
+  document.getElementById("profUserId").value = currentUser.id;
+  document.getElementById("profName").value = currentUser.name;
+  document.getElementById("profMobile").value = currentUser.mobile;
+  document.getElementById("profEmail").value = currentUser.email;
+  document.getElementById("profCity").value = currentUser.city;
+  document.getElementById("profOccupation").value = currentUser.occupation;
+  document.getElementById("profileAvatarLetter").innerText = currentUser.name.charAt(0).toUpperCase();
+  document.getElementById("profileSavedMsg").style.display = "none";
+
+  const res = await fetch(API_BASE + "/problems/search?user=" + encodeURIComponent(currentUser.name));
+  const myProblems = (await res.json()).filter(p => !p.fake);
+  document.getElementById("profileStats").innerHTML =
+    '<div class="card"><h2>' + myProblems.length + '</h2><p>📝 My Problems</p></div>' +
+    '<div class="card"><h2>' + myProblems.filter(p => p.severity === "High" || p.severity === "Critical").length + '</h2><p>🔥 High/Critical</p></div>';
+}
+document.getElementById("profileForm").addEventListener("submit", async function (e) {
+  e.preventDefault();
+  const payload = {
+    name: document.getElementById("profName").value,
+    mobile: document.getElementById("profMobile").value,
+    email: document.getElementById("profEmail").value,
+    city: document.getElementById("profCity").value,
+    occupation: document.getElementById("profOccupation").value,
+  };
+  const res = await fetch(API_BASE + "/users/" + currentUser.id, { method: "PATCH", headers: authHeaders(), body: JSON.stringify(payload) });
+  const data = await res.json();
+  if (!res.ok) { alert(data.error); return; }
+  currentUser = data.user;
+  localStorage.setItem("currentUser", JSON.stringify(currentUser));
+  document.getElementById("profileAvatarLetter").innerText = currentUser.name.charAt(0).toUpperCase();
+  const msg = document.getElementById("profileSavedMsg");
+  msg.style.display = "block";
+  setTimeout(() => { msg.style.display = "none"; }, 2000);
+  await renderDashboard();
+});
+
+/* ============ INIT ============ */
+renderCategories();
+if (currentUser && authToken) { renderDashboard(); goTo("dashboardPage"); }
+</script>
+</body>
+</html>
